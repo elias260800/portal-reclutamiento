@@ -12,15 +12,14 @@ from app.domains.auth.schemas import TokenPayload
 
 security = HTTPBearer(auto_error=False)
 
-# Token UUID de prueba para desarrollo local sin Supabase Auth configurado
-DEV_USER_ID = "00000000-0000-0000-0000-000000000001"
+# UUID determinístico de prueba para desarrollo local
+DEV_USER_ID = "a1b2c3d4-e5f6-4a5b-8c9d-0123456789ab"
 
 async def get_current_user_claims(
     credentials: Optional[HTTPAuthorizationCredentials] = Depends(security)
 ) -> TokenPayload:
     """Extrae y valida los claims del token JWT de Supabase con fallback flexible en dev"""
     if not credentials:
-        # En modo desarrollo local, si no hay token aún, se usa un usuario dev por defecto
         return TokenPayload(sub=DEV_USER_ID, email="dev_user@example.com", role="reclutador")
     
     token = credentials.credentials
@@ -48,7 +47,6 @@ async def get_current_user_claims(
         except Exception:
             pass
 
-        # Fallback dev si el token es inválido o local
         return TokenPayload(sub=DEV_USER_ID, email="dev_user@example.com", role="reclutador")
 
 def require_role(required_role: UserRoleEnum) -> Callable:
@@ -74,14 +72,13 @@ async def get_current_user_profile(
     
     try:
         user_uuid = uuid.UUID(claims.sub)
-    except ValueError:
+    except Exception:
         user_uuid = uuid.UUID(DEV_USER_ID)
         
     user = await repo.get_by_id(user_uuid)
     
     if not user:
         email_str = claims.email or f"user_{claims.sub[:8]}@example.com"
-        # Asignar rol Reclutador en dev si no está definido para permitir pruebas completas de vacantes
         user = await repo.create_profile(
             user_id=user_uuid,
             email=email_str,

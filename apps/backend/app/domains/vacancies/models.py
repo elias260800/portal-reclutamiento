@@ -3,9 +3,8 @@ import uuid
 from datetime import datetime
 from enum import Enum
 from typing import Optional
-from sqlalchemy import String, Text, Integer, DateTime, Enum as SQLEnum, ForeignKey
+from sqlalchemy import String, Text, Integer, DateTime, Enum as SQLEnum, ForeignKey, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy.dialects.postgresql import UUID
 from app.core.database import Base
 
 class EmploymentType(str, Enum):
@@ -37,5 +36,4 @@ class Vacancy(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
 
-    # Relaciones
     recruiter = relationship("UserProfile", backref="vacancies")
