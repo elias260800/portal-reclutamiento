@@ -17,7 +17,6 @@ RUN pip install --no-cache-dir --upgrade pip && \
 COPY . .
 
 ENV PYTHONPATH=/app
-ENV PORT=8000
 
-# Comando de inicio usando $PORT dinámico asignado por Railway / Render
-CMD uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}
+# Comando de inicio usando $PORT dinámico asignado por Railway / Render mediante shell wrapping
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
