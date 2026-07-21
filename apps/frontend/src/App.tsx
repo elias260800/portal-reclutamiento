@@ -1,8 +1,13 @@
 import { useState } from 'react'
-import { Sparkles, Moon, Sun, Cpu, ShieldCheck, Zap, Bot, Database } from 'lucide-react'
+import { Sparkles, Moon, Sun, Cpu, ShieldCheck, Zap, Bot, Database, LogIn, LogOut, UserCheck, Briefcase } from 'lucide-react'
+import { useAuth } from '@/features/auth/useAuth'
+import { AuthModal } from '@/features/auth/AuthModal'
 
 export default function App() {
   const [theme, setTheme] = useState<'dark' | 'light'>('dark')
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false)
+  
+  const { isAuthenticated, profile, role, logout } = useAuth()
 
   const toggleTheme = () => {
     const nextTheme = theme === 'dark' ? 'light' : 'dark'
@@ -26,15 +31,40 @@ export default function App() {
             <h1 className="text-xl font-bold tracking-tight text-white cyber-gradient-text">
               Portal Reclutamiento AI
             </h1>
-            <p className="text-xs text-slate-400 font-mono">v1.0.0-phase0 • Scaffolding Active</p>
+            <p className="text-xs text-slate-400 font-mono">v1.0.0 • Fase 1: Auth & Roles Active</p>
           </div>
         </div>
 
         <div className="flex items-center gap-4">
-          <span className="cyber-badge flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            System Ready
-          </span>
+          {isAuthenticated && profile ? (
+            <div className="flex items-center gap-3">
+              <div className="text-right hidden sm:block">
+                <div className="text-xs font-bold text-slate-200">{profile.full_name}</div>
+                <div className="text-[10px] font-mono text-cyan-400 capitalize flex items-center justify-end gap-1">
+                  {role === 'reclutador' ? <Briefcase className="w-3 h-3" /> : <UserCheck className="w-3 h-3" />}
+                  {role}
+                </div>
+              </div>
+
+              <button
+                onClick={logout}
+                className="p-2.5 rounded-xl glass-panel glass-panel-hover text-rose-400 hover:text-rose-300 transition-all flex items-center gap-1.5 text-xs font-semibold"
+                title="Cerrar Sesión"
+              >
+                <LogOut className="w-4 h-4" />
+                <span className="hidden md:inline">Salir</span>
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={() => setIsAuthModalOpen(true)}
+              className="cyber-button-primary flex items-center gap-2 text-xs py-2 px-4"
+            >
+              <LogIn className="w-4 h-4" />
+              Acceder / Registrarse
+            </button>
+          )}
+
           <button
             onClick={toggleTheme}
             className="p-2.5 rounded-xl glass-panel glass-panel-hover text-slate-300 hover:text-white transition-all"
@@ -56,9 +86,24 @@ export default function App() {
           Evaluación de Talento Potenciada por <span className="cyber-gradient-text">Vectores & NLP</span>
         </h2>
 
-        <p className="text-lg md:text-xl text-slate-400 max-w-2xl mb-10 leading-relaxed">
+        <p className="text-lg md:text-xl text-slate-400 max-w-2xl mb-8 leading-relaxed">
           Plataforma de reclutamiento automatizado. Ingesta de PDFs, parsing de CVs, embeddings semánticos en PGVector y clasificación inteligente de candidatos.
         </p>
+
+        {/* Dynamic Auth Banner */}
+        {isAuthenticated && profile && (
+          <div className="mb-10 p-4 px-6 rounded-2xl glass-panel border-cyan-500/40 bg-cyan-500/5 max-w-xl w-full flex items-center justify-between text-left shadow-lg">
+            <div>
+              <span className="text-xs font-mono text-cyan-400 uppercase tracking-wider font-semibold">Sesión Activa</span>
+              <h4 className="text-lg font-bold text-slate-100">{profile.full_name}</h4>
+              <p className="text-xs text-slate-400">{profile.email}</p>
+            </div>
+            <div className="cyber-badge flex items-center gap-1.5">
+              {role === 'reclutador' ? <Briefcase className="w-3.5 h-3.5" /> : <UserCheck className="w-3.5 h-3.5" />}
+              Rol: {role}
+            </div>
+          </div>
+        )}
 
         {/* Feature Status Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-5xl text-left">
@@ -74,7 +119,7 @@ export default function App() {
             </div>
             <div className="mt-6 flex items-center justify-between text-xs font-mono text-cyan-400 border-t border-slate-800 pt-3">
               <span>Port: 8000</span>
-              <span className="text-emerald-400 font-semibold">Configured</span>
+              <span className="text-emerald-400 font-semibold">Active</span>
             </div>
           </div>
 
@@ -90,7 +135,7 @@ export default function App() {
             </div>
             <div className="mt-6 flex items-center justify-between text-xs font-mono text-indigo-400 border-t border-slate-800 pt-3">
               <span>Security</span>
-              <span className="text-emerald-400 font-semibold">Configured</span>
+              <span className="text-emerald-400 font-semibold">Fase 1 Ready</span>
             </div>
           </div>
 
@@ -121,6 +166,9 @@ export default function App() {
           <span className="flex items-center gap-1.5"><Database className="w-3.5 h-3.5 text-violet-400" /> PGVector</span>
         </div>
       </footer>
+
+      {/* Auth Modal */}
+      <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
     </div>
   )
 }
