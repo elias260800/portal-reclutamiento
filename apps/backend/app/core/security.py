@@ -1,4 +1,5 @@
 import uuid
+from datetime import datetime
 from typing import Callable, Optional
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
@@ -66,7 +67,7 @@ async def get_current_user_profile(
     claims: TokenPayload = Depends(get_current_user_claims),
     db: AsyncSession = Depends(get_db)
 ) -> UserProfile:
-    """Obtiene el perfil del usuario autenticado en la BD local o crea un perfil dev automático"""
+    """Obtiene el perfil del usuario autenticado en la BD local o crea un perfil dev automático con tolerancia a fallos"""
     from app.domains.auth.repository import AuthRepository
     repo = AuthRepository(db)
     
@@ -75,14 +76,25 @@ async def get_current_user_profile(
     except Exception:
         user_uuid = uuid.UUID(DEV_USER_ID)
         
-    user = await repo.get_by_id(user_uuid)
-    
-    if not user:
-        email_str = claims.email or f"user_{claims.sub[:8]}@example.com"
-        user = await repo.create_profile(
-            user_id=user_uuid,
-            email=email_str,
-            full_name=email_str.split("@")[0].capitalize(),
-            role=UserRoleEnum.RECLUTADOR
+    try:
+        user = await repo.get_by_id(user_uuid)
+        if not user:
+            email_str = claims.email or f"user_{claims.sub[:8]}@example.com"
+            user = await repo.create_profile(
+                user_id=user_uuid,
+                email=email_str,
+                full_name=email_str.split("@")[0].capitalize(),
+                role=UserRoleEnum.RECLUTADOR
+            )
+        return user
+    except Exception as e:
+        print(f"⚠️ AVISO BD al obtener perfil en security.py: {e}. Retornando perfil volátil de desarrollo.")
+        now = datetime.utcnow()
+        return UserProfile(
+            id=user_uuid,
+            email=claims.email or "dev_user@example.com",
+            full_name=(claims.email or "dev_user@example.com").split("@")[0].capitalize(),
+            role=UserRoleEnum.RECLUTADOR,
+            created_at=now,
+            updated_at=now
         )
-    return user

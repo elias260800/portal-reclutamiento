@@ -1,6 +1,56 @@
 # 🚀 Portal de Reclutamiento e Inteligencia de Candidatos (IA & NLP)
 
-Sistema completo de reclutamiento inteligente que automatiza la ingesta de currículums en PDF, extrae texto mediante NLP y realiza scoring de compatibilidad con ofertas laborales utilizando embeddings vectoriales (PGVector).
+Sistema completo de reclutamiento inteligente que automatiza la gestión de vacantes, ingesta de currículums en PDF, extracción de texto mediante NLP y scoring de compatibilidad con ofertas laborales utilizando embeddings vectoriales (PGVector).
+
+---
+
+## ✨ Funcionalidades Existentes en la Aplicación
+
+Actualmente el sistema cuenta con las siguientes funcionalidades implementadas y operativas:
+
+### 🔑 1. Autenticación y Gestión de Usuarios (Supabase Auth & Backend Async)
+- **Registro e Inicio de Sesión**: Ingrese mediante correo electrónico y contraseña integrado con Supabase Auth.
+- **Gestión de Roles**: Definición de roles de usuario (`candidato` y `reclutador`).
+- **Control de Acceso (AuthGuard)**: Protección de rutas y componentes exclusivos para reclutadores o candidatos.
+- **Sincronización de Perfil**: Sincronización automática de datos del perfil (`full_name`, `email`, `role`) entre Supabase y la base de datos del backend FastAPI.
+
+### 💼 2. Módulo de Vacantes de Empleo (Fase 2 - CRUD Completo)
+#### 🔍 **Catálogo Público de Vacantes (Vista Candidato / General)**
+- **Exploración de Vacantes**: Vista en cuadrícula responsiva con paginación de ofertas laborales activas.
+- **Filtros Avanzados en Tiempo Real**:
+  - Búsqueda por texto (título, descripción o etiquetas tecnológicas).
+  - Filtrado por modalidad/tipo de empleo (`Full-time`, `Part-time`, `Contract`, `Freelance`, `Internship`).
+  - Reinicio rápido de filtros.
+- **Tarjetas de Vacante Informativas**: Muestra tipo de contrato, modalidad (Remoto/Híbrido/Presencial), ubicación, salario mínimo y máximo, etiquetas de tecnologías (tags) y estado.
+- **Modal de Detalle**: Visualización completa de descripción, requerimientos y botón de postulación.
+
+#### 📊 **Panel de Control del Reclutador (Dashboard)**
+- **Métricas e Indicadores Clave (KPIs)**:
+  - Total de vacantes creadas por el reclutador.
+  - Cantidad de vacantes activas.
+  - Total de postulaciones recibidas.
+- **Gestión de Vacantes**: Tabla interactiva con búsqueda interna para administrar ofertas.
+- **Creación y Edición de Vacantes**: Formulario modal completo (`VacancyFormModal`) para crear nuevas vacantes o modificar vacantes existentes (título, descripción, tipo de empleo, modalidad, ubicación, rango salarial, tags).
+- **Cambio de Estado de Vacante**: Cambio directo de estado (Activa, Pausada, Cerrada).
+
+### ⚡ 3. REST API Backend (FastAPI + SQLAlchemy 2.0 Async + PGVector)
+- **Endpoints de Autenticación (`/api/v1/auth`)**: Registro, autenticación y obtención de perfil del usuario logueado.
+- **Endpoints CRUD de Vacantes (`/api/v1/vacancies`)**:
+  - `GET /api/v1/vacancies/public`: Obtención pública de vacantes con paginación y filtros.
+  - `GET /api/v1/vacancies/`: Listado de vacantes para reclutadores.
+  - `POST /api/v1/vacancies/`: Creación de vacante.
+  - `GET /api/v1/vacancies/{id}`: Detalle de una vacante.
+  - `PUT /api/v1/vacancies/{id}`: Edición de vacante.
+  - `PATCH /api/v1/vacancies/{id}/status`: Actualización rápida de estado (active, paused, closed).
+- **Arquitectura Limpia en Capas**: Estructura modular basada en Contextos Acotados (`Routers` -> `Services` -> `Repositories` -> `Models/Schemas`).
+- **Soporte de PGVector**: Infraestructura de base de datos en PostgreSQL con extensión PGVector lista para almacenar y consultar embeddings vectoriales de IA.
+- **Documentación Interactiva Swagger & ReDoc**: Accesible en `/docs` y `/redoc`.
+- **Endpoint de Health Check**: Endpoint `/health` para monitoreo de disponibilidad del servidor.
+
+### 🎨 4. Interfaz de Usuario y Experiencia de Usuario (UI/UX)
+- **Estilo Cyberpunk / Glassmorphism**: Interfaz moderna con efectos de cristal, gradientes cibernéticos y componentes oscuros estilizados con Tailwind CSS v4.
+- **Conmutador de Tema (Dark / Light Mode)**: Cambio dinámico de tema visual entre modo oscuro y modo claro con persistencia en el documento.
+- **Feedback Visual Animado**: Estados de carga, estados vacíos (empty states), mensajes de error y animaciones fluidas.
 
 ---
 
@@ -10,43 +60,9 @@ Sistema completo de reclutamiento inteligente que automatiza la ingesta de curr�
 portal-reclutamiento/
 ├── apps/
 │   ├── frontend/         # React + TypeScript + Vite + Tailwind CSS v4 (Despliegue: Vercel)
-│   └── backend/          # FastAPI + SQLAlchemy 2.0 Async + PostgreSQL (Despliegue: Railway)
+│   └── backend/          # FastAPI + SQLAlchemy 2.0 Async + PostgreSQL/PGVector (Despliegue: Railway)
 ├── package.json          # Configuración de workspaces (npm)
 └── README.md
-```
-
----
-
-## 📜 Comandos de Inicialización Utilizados
-
-### 1. Estructuración del Monorepo
-```bash
-mkdir -p apps/frontend apps/backend
-```
-
-### 2. Frontend (React + TypeScript + Vite + Tailwind CSS v4)
-```bash
-# Scaffolding de Vite
-npx -y create-vite@latest apps/frontend --template react-ts
-
-# Instalación de dependencias core
-cd apps/frontend
-npm install @tanstack/react-query zustand react-router-dom @supabase/supabase-js lucide-react clsx tailwind-merge framer-motion axios
-
-# Tailwind CSS v4 & dev dependencies
-npm install -D tailwindcss @tailwindcss/vite @types/node
-```
-
-### 3. Backend (Python + FastAPI + SQLAlchemy 2.0)
-```bash
-cd apps/backend
-
-# Entorno virtual aislado
-python3 -m venv .venv
-
-# Instalación de dependencias
-./.venv/bin/pip install --upgrade pip
-./.venv/bin/pip install -r requirements.txt
 ```
 
 ---
@@ -131,9 +147,9 @@ cd apps/backend
 ---
 
 ## 📍 Estado del Proyecto
-- [x] **Paso Inicial / Scaffolding**: Monorepo configurado, diseño futurista en CSS, FastAPI asíncrono con arquitectura en capas.
-- [ ] **Fase 1**: Integración de Supabase Auth, sincronización de perfiles y roles (Candidato/Reclutador).
-- [ ] **Fase 2**: CRUD de Vacantes y publicación de ofertas.
-- [ ] **Fase 3**: Carga de PDFs (CVs) y extracción de texto.
+- [x] **Fase 0: Scaffolding e Infraestructura**: Monorepo configurado, diseño Cyberpunk/Glassmorphism en Tailwind CSS v4, FastAPI asíncrono.
+- [x] **Fase 1: Autenticación y Perfiles**: Integración de Supabase Auth, sincronización de perfiles y roles (Candidato/Reclutador), AuthGuard.
+- [x] **Fase 2: CRUD de Vacantes**: Publicación, edición, filtros en tiempo real, búsqueda y dashboard de reclutador.
+- [ ] **Fase 3**: Carga de PDFs (CVs) y extracción de texto de candidatos.
 - [ ] **Fase 4**: Motor de scoring con NLP (TF-IDF & Embeddings PGVector).
-- [ ] **Fase 5**: Dashboard analítico, refinamiento UI/UX y despliegue.
+- [ ] **Fase 5**: Dashboard analítico avanzado, refinamiento UI/UX y despliegue final.
